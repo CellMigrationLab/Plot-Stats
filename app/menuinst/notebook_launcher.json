@@ -1,0 +1,36 @@
+{
+  "$schema": "https://schemas.conda.org/menuinst/menuinst-1-1-3.schema.json",
+  "menu_name": "Plot and Stats",
+  "menu_items": [
+    {
+      "name": "Plot and Stats",
+      "description": "Launch Plot and Stats in its packaged JupyterLab environment.",
+      "activate": true,
+      "terminal": true,
+      "working_dir": "{{ HOME }}",
+      "command": [
+        "{{ PYTHON }}",
+        "{{ PREFIX }}/Plot and Stats/launch_jupyter.py",
+        "{{ PREFIX }}/Plot and Stats/notebooks/Welcome.ipynb"
+      ],
+      "platforms": {
+        "win": {
+          "icon": "BASE_PATH_KEYWORD/Plot and Stats/plotstats.ico",
+          "command": [
+            "{{ PYTHON }}",
+            "{{ PREFIX }}/Plot and Stats/launch_jupyter.py",
+            "{{ PREFIX }}/Plot and Stats/notebooks/Welcome.ipynb",
+            "&",
+            "exit"
+          ]
+        },
+        "linux": {
+          "icon": "BASE_PATH_KEYWORD/Plot and Stats/plotstats.png"
+        },
+        "osx": {
+          "icon": "BASE_PATH_KEYWORD/Plot and Stats/plotstats.icns"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://cellmigrationlab.github.io/LabConstrictor-Site/schema/labconstrictor-app.schema.json
+schema: 1
+name: Plot and Stats
+summary: Plots any table of measurements, compares conditions with a control, and maps many measurements to find groups.
+description: |-
+  Three notebooks to look at your data, from microscopy or not: prepare a spreadsheet or a GraphPad Prism file, compare conditions, and explore many measurements at once.
+
+  You say which column is the condition and how the experiment was repeated. The test follows from that, so cells of one dish are not counted as independent experiments. Figures and statistics come from MorphoCoverage.
+kind: analysis
+hosts: [notebook]
+distribution:
+  installer: true
+  platforms: [windows-x86_64, macos-arm64, linux-x86_64]
+  colab:
+    - label: Prepare data
+      url: https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Prepare_data/Prepare_data.ipynb
+    - label: Compare conditions
+      url: https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Compare_conditions/Compare_conditions.ipynb
+    - label: Explore features
+      url: https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Explore_features/Explore_features.ipynb
+status: Available
+license: MIT
+inputs:
+  - CSV, TSV or Excel tables, or cells pasted from a spreadsheet
+  - GraphPad Prism .pzfx files
+outputs:
+  - Figures as PDF and PNG
+  - Tests, summaries and groups as CSV tables
+limitations:
+  - A test needs at least three independent replicates per condition
+  - Groups found in the maps are described, not tested
+  - Prism .prism and .pzf files must be saved as .pzfx first
+quickstart:
+  - Open a notebook and run every cell.
+  - Load the example data and work down the panels.
+  - Then load your own table and choose its columns.
+categories: [statistics, plotting, PCA, UMAP, tidy data]
+homepage: https://github.com/CellMigrationLab/Plot-Stats
+docs_url: https://github.com/CellMigrationLab/Plot-Stats#readme
+icon: app/logo/plotstats.png

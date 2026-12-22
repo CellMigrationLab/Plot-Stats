@@ -1,0 +1,9 @@
+dependencies:
+  # Statistics and figures: a fixed commit, since MorphoCoverage is not on PyPI
+  - morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@c528fa45f372fccdf74b8f49c5738b7b7344afd3
+  - matplotlib==3.11.2
+  - numpy==2.5.5
+  - openpyxl==3.1.5
+  - pandas==3.1.2
+description: Turns wide spreadsheets and GraphPad Prism files into a tidy table.
+python_version: 3.12.7

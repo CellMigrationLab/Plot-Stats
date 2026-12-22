@@ -1,0 +1,27 @@
+name: Test the app
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4
+        with:
+          python-version: "3.12"
+      - name: Install the packages the app is locked to
+        run: |
+          pip install -r requirements.lock.txt
+          pip install pytest nbclient nbformat ipykernel ruff pyyaml
+          pip install --no-deps -e .
+      - run: ruff check .
+      - run: pytest -q

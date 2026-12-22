@@ -1,0 +1,9 @@
+dependencies:
+  # Statistics and figures: a fixed commit, since MorphoCoverage is not on PyPI
+  - morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@c528fa45f372fccdf74b8f49c5738b7b7344afd3
+  - matplotlib==3.11.2
+  - numpy==2.5.5
+  - openpyxl==3.1.5
+  - pandas==3.1.2
+description: Plots measurements and compares conditions with a control, with tests that respect the repeats.
+python_version: 3.12.7
