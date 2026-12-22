@@ -20,6 +20,7 @@ distribution:
       url: https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Explore_features/Explore_features.ipynb
 status: Available
 license: MIT
+doi: 10.1242/jcs.263801
 inputs:
   - CSV, TSV or Excel tables, or cells pasted from a spreadsheet
   - GraphPad Prism .pzfx files
