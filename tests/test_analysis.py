@@ -8,7 +8,7 @@ import pytest
 from scipy import stats
 
 from plotstats import compare, counts, declare, describe, explore, save_results
-from plotstats.analysis import balance, in_words
+from plotstats.analysis import balance, in_words, replicate_note
 from plotstats.examples import DECLARED, MICE, MIGRATION, cell_migration, mouse_weights
 
 
@@ -111,3 +111,20 @@ def test_saved_results_hold_every_figure_and_table(tmp_path):
     names = zipfile.ZipFile(path).namelist()
     assert {"speed.pdf", "speed.png", "area.pdf", "tests.csv", "Tests_2.csv"} <= set(names)
     assert "mine.csv" not in names and other.read_text() == "kept"
+
+
+def test_cells_without_repeats_get_no_p():
+    named = {**DECLARED[MIGRATION], "repeat": None, "design": "replicates", "features": ["speed"]}
+    declared = declare(cell_migration(), **named)
+    found = compare(declared)
+    assert found.tables["tests"]["p"].isna().all() and len(found.tables["row_tests"])
+    said = in_words(next(found.tables["tests"].itertuples()), "cells")
+    assert said.endswith("not tested: no biological repeats declared.")
+    assert "no p-value is reported" in replicate_note(declared.measured)
+    mice = declare(mouse_weights(), **DECLARED[MICE]).measured
+    assert "independent replicate" in replicate_note(mice)
+
+
+def test_rows_counted_as_replicates_must_be_named():
+    with pytest.raises(ValueError, match="Say what one row is"):
+        declare(mouse_weights(), **{**DECLARED[MICE], "unit": "row"})

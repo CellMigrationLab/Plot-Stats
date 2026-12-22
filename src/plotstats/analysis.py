@@ -58,6 +58,10 @@ def declare(
     """The ``table`` with what the user says about it. Rows without a condition or a repeat
     are left out, and counted in the notes."""
     repeat = None if design == REPLICATES else repeat
+    if design == REPLICATES and unit == "row":
+        raise ValueError(
+            "Say what one row is (mouse, well, cell…): it decides whether rows can be replicates"
+        )
     if repeat == condition:
         raise ValueError("The condition and the repeat are two different columns")
     named = [c for c in (condition, repeat) if c is not None]
@@ -96,6 +100,20 @@ def declare(
     for old, new in measured.renamed.items():
         notes.append(f"The measurement {old!r} is shown as {new!r}.")
     return Declaration(measured, control, condition, repeat, notes)
+
+
+def replicate_note(measured: Measurements) -> str:
+    """What counting each row as a replicate means for these rows, in words."""
+    if measured.objects_without_repeats:
+        return (
+            f"The {measured.units} are not replicates of the experiment. Without a repeat column "
+            "they are plotted and described, and no p-value is reported: only biological repeats "
+            "can show that a difference is reproducible."
+        )
+    return (
+        f"Each of the {measured.units} counts as an independent replicate. Rows sharing an "
+        "animal, a dish or a day are not independent: choose a repeat column instead."
+    )
 
 
 def counts(declared: Declaration) -> pd.DataFrame:
@@ -182,8 +200,8 @@ def compare(
 
     ``normalise`` draws and tests the values divided by the control mean, per repeat when
     the repeats are paired. The tables: ``tests`` (the result to report), ``row_tests``
-    (exploratory, paired designs), ``summary`` and ``pairs`` (every pair of conditions, as in
-    the matrices under the figures)."""
+    (exploratory: paired designs, and cells without repeats), ``summary`` and ``pairs`` (every
+    pair of conditions, as in the matrices under the figures)."""
     measured = declared.measured
     if normalise:
         measured = normalize_measurements(measured, declared.control)

@@ -17,7 +17,17 @@ import pandas as pd
 from IPython.display import HTML, Image, display
 from matplotlib.figure import Figure
 
-from .analysis import DESIGNS, REPLICATES, Results, balance, compare, counts, declare, in_words
+from .analysis import (
+    DESIGNS,
+    REPLICATES,
+    Results,
+    balance,
+    compare,
+    counts,
+    declare,
+    in_words,
+    replicate_note,
+)
 from .examples import DECLARED, EXAMPLES
 from .explore import explore
 from .loading import SUFFIXES, cleaned, read_table, read_text, sheet_names
@@ -348,11 +358,8 @@ class DeclarePanel(Panel):
             for line in balance(declared):
                 note(line, "warning")
             if declared.measured.design == REPLICATES:
-                note(
-                    f"Each of the {declared.measured.units} counts as an independent replicate. "
-                    "Rows sharing an animal, a dish or a day are not independent: choose a "
-                    "repeat column instead."
-                )
+                kind = "warning" if declared.measured.objects_without_repeats else "info"
+                note(replicate_note(declared.measured), kind)
             return declared
 
         self.declared = self.run(work)

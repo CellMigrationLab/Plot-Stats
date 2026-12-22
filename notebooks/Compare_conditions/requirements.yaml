@@ -1,6 +1,6 @@
 dependencies:
   # Statistics and figures: a fixed commit, since MorphoCoverage is not on PyPI
-  - morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@c528fa45f372fccdf74b8f49c5738b7b7344afd3
+  - morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@3ab6c35b5f2962cefafddab6de8ab021de7c81f0
   - matplotlib==3.11.2
   - numpy==2.5.5
   - openpyxl==3.1.5
