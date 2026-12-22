@@ -38,3 +38,8 @@ categories: [statistics, plotting, PCA, UMAP, tidy data]
 homepage: https://github.com/CellMigrationLab/Plot-Stats
 docs_url: https://github.com/CellMigrationLab/Plot-Stats#readme
 icon: app/logo/plotstats.png
+screenshots:
+  - path: docs/compare_conditions.png
+    caption: "Compare conditions: every value of one measurement by condition and repeat, with the tests between conditions (simulated data)"
+  - path: docs/explore_features.png
+    caption: "Explore features: a UMAP with the group found in it, and the share of that group in each condition (simulated data)"

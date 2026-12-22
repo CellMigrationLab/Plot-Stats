@@ -50,6 +50,12 @@ This choice decides the test, so the notebook asks for it.
 - The p-values are adjusted for the number of tests in the table (Benjamini-Hochberg).
 - With paired repeats you also get a randomization test on Cohen's d, which counts every row. Use it to find leads, not as evidence.
 
+### Further reading
+
+For advice on experimental design, effect sizes and reading the results:
+
+> Marcotti S, Gerontogianni L, Kelly G, Barry DJ. Practical statistics for bioimage analysis – a guide to experimental design and data interpretation. *J Cell Sci* 2026;139(10):jcs264367. [doi:10.1242/jcs.264367](https://doi.org/10.1242/jcs.264367)
+
 ## What changed from the first version
 
 The figures and statistics now come from [MorphoCoverage](https://github.com/CellMigrationLab/MorphoCoverage), so **results can differ from the old notebooks**:
