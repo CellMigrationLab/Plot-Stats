@@ -8,7 +8,7 @@ Notebooks to plot a table of measurements, compare conditions and find groups. T
 |---|---|---|
 | **Prepare data** | Turns a wide spreadsheet or a GraphPad Prism `.pzfx` file into a tidy table, to save or copy back into Excel | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Prepare_data/Prepare_data.ipynb) |
 | **Compare conditions** | Plots each measurement and tests every condition against the control | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Compare_conditions/Compare_conditions.ipynb) |
-| **Explore features** | Maps rows on many measurements (PCA, UMAP), finds groups and shows their share in each condition | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Explore_features/Explore_features.ipynb) |
+| **Explore features** | Maps rows on many measurements (PCA, UMAP), and finds groups | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Explore_features/Explore_features.ipynb) |
 
 1. Open a notebook and run every cell (**Runtime > Run all** in Colab, **Run > Run All Cells** in JupyterLab).
 2. Load the example data and work down the panels.
@@ -39,16 +39,16 @@ If yours has one column per condition (`Control_R1`, `Drug_R1`…), start with *
 
 This choice decides the test, so the notebook asks for it.
 
-| Your experiment | Choose | Test |
+| Your experiment | Choose | Tests |
 |---|---|---|
-| Every repeat holds several conditions, such as control and drug on each day | Paired | Paired t-test on the repeat means |
+| Every repeat holds several conditions, such as control and drug on each day | Paired | Exploratory test, and a paired t-test on the repeat means |
 | Every repeat holds one condition, such as patients who are healthy or ill | Unpaired | Welch's t-test on the repeat means |
-| Each row is independent, such as one row per mouse | No repeats | Welch's t-test on the rows |
+| One day of cells, or repeats you did not record | No repeats | Exploratory test |
+| Each row is an independent sample, such as one row per mouse | Independent sample | Welch's t-test on the rows |
 
-- A test needs at least 3 replicates per condition.
-- Many cells from one dish or animal are not independent replicates: name the dish or the animal as the repeat.
+- **The exploratory test** (Cohen's d and a randomization test) compares the rows. It describes the cells or samples you measured, even with one repeat.
+- **The t-tests** say whether a difference is reproducible. They need at least 3 repeats, or independent samples, per condition.
 - The p-values are adjusted for the number of tests in the table (Benjamini-Hochberg).
-- With paired repeats you also get a randomization test on Cohen's d, which counts every row. Use it to find leads, not as evidence.
 
 ## What changed from the first version
 
@@ -59,7 +59,7 @@ The figures and statistics now come from [MorphoCoverage](https://github.com/Cel
 - Cohen's d has a sign: positive when the condition is higher.
 - When repeats hold different numbers of rows, the randomization test is balanced over many draws instead of one random downsampling.
 - Groups are found automatically, and there may be none. HDBSCAN has no settings to tune.
-- t-SNE, pMoSS and the Kolmogorov-Smirnov heatmap are gone.
+- t-SNE, pMoSS, the Kolmogorov-Smirnov heatmap and the plot of each group's share per condition are gone. Your rows are saved with their group.
 
 The original notebooks are kept under the [`v0-legacy`](https://github.com/CellMigrationLab/Plot-Stats/tree/v0-legacy/Notebooks) tag.
 

@@ -38,7 +38,7 @@ def cell_migration(seed: int = 0) -> pd.DataFrame:
 
 
 def mouse_weights(seed: int = 1) -> pd.DataFrame:
-    """One row per mouse, no imaging: each mouse is one replicate."""
+    """One row per mouse, no imaging: each mouse is an independent sample."""
     rng = np.random.default_rng(seed)
     parts = []
     for diet, shift in (("Chow", 0.0), ("High fat", 5.5), ("High fat + drug", 2.5)):
@@ -81,7 +81,7 @@ DECLARED = {
     MICE: {
         "condition": "Diet",
         "repeat": None,
-        "design": "replicates",
+        "design": "independent",
         "control": "Chow",
         "unit": "mouse",
         "features": ["weight_g", "glucose_mM", "food_g_per_day"],

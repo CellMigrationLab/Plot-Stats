@@ -1,9 +1,9 @@
 dependencies:
   # Statistics and figures: a fixed commit, since MorphoCoverage is not on PyPI
-  - morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@3ab6c35b5f2962cefafddab6de8ab021de7c81f0
+  - morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@327e687a82c5e56b09d14c680b202df6c685cd51
   - matplotlib==3.11.2
   - numpy==2.5.5
   - openpyxl==3.1.5
   - pandas==3.1.2
-description: Maps rows on many measurements (PCA, UMAP), finds groups and shows their share in each condition.
+description: Maps rows on many measurements (PCA, UMAP), and finds groups.
 python_version: 3.12.7

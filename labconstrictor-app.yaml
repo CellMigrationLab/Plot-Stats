@@ -28,7 +28,7 @@ outputs:
   - Figures as PDF and PNG
   - Tests, summaries and groups as CSV tables
 limitations:
-  - A test needs at least three independent replicates per condition
+  - Testing whether a difference is reproducible needs at least three repeats per condition
   - Groups found in the maps are described, not tested
   - Prism .prism and .pzf files must be saved as .pzfx first
 quickstart:

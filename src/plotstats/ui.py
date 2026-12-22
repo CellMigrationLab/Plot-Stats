@@ -17,17 +17,7 @@ import pandas as pd
 from IPython.display import HTML, Image, display
 from matplotlib.figure import Figure
 
-from .analysis import (
-    DESIGNS,
-    REPLICATES,
-    Results,
-    balance,
-    compare,
-    counts,
-    declare,
-    in_words,
-    replicate_note,
-)
+from .analysis import DESIGNS, PAIRED, UNPAIRED, Results, compare, counts, declare
 from .examples import DECLARED, EXAMPLES
 from .explore import explore
 from .loading import SUFFIXES, cleaned, read_table, read_text, sheet_names
@@ -59,6 +49,11 @@ def note(text: str, kind: str = "info") -> None:
     """A line of text for the user, escaped: names from a file are never read as HTML."""
     mark = {"info": "ℹ️", "ok": "✅", "warning": "⚠️", "error": "❌"}[kind]
     display(HTML(f"<div style='margin:4px 0'>{mark} {html.escape(text)}</div>"))
+
+
+def show_text(text: str) -> None:
+    """A text of MorphoCoverage, its columns kept, escaped."""
+    display(HTML(f"<pre style='white-space:pre-wrap'>{html.escape(text)}</pre>"))
 
 
 def show_table(table: pd.DataFrame, *, rows: int | None = None, index: bool = False) -> None:
@@ -230,6 +225,21 @@ def numeric_columns(table: pd.DataFrame) -> list[str]:
     ]
 
 
+# What is shown of MorphoCoverage's ``feature_discovery``; the saved table holds every column.
+EVIDENCE = [
+    "feature",
+    "condition",
+    "change",
+    "d",
+    "p_cells",
+    "q_cells",
+    "p_paired",
+    "q_paired",
+    "evidence_level",
+    "evidence_note",
+]
+
+
 class DeclarePanel(Panel):
     """Say what the table's columns are. Nothing is guessed for the user's own table."""
 
@@ -321,7 +331,7 @@ class DeclarePanel(Panel):
         self.control.value = None
 
     def _repeats(self) -> None:
-        needed = self.design.value not in (None, REPLICATES)
+        needed = self.design.value in (PAIRED, UNPAIRED)
         self.repeat_row.children = [self.repeat] if needed else []
 
     def check(self) -> None:
@@ -336,7 +346,7 @@ class DeclarePanel(Panel):
                 "the control condition": self.control.value,
                 "how the repeats are organised": self.design.value,
             }
-            if self.design.value != REPLICATES:
+            if self.design.value in (PAIRED, UNPAIRED):
                 wanted["the repeat column"] = self.repeat.value
             if missing := [name for name, value in wanted.items() if value is None]:
                 raise ValueError(f"Choose {', '.join(missing)}")
@@ -355,11 +365,6 @@ class DeclarePanel(Panel):
             show_table(counts(declared), index=True)
             for line in declared.notes:
                 note(line)
-            for line in balance(declared):
-                note(line, "warning")
-            if declared.measured.design == REPLICATES:
-                kind = "warning" if declared.measured.objects_without_repeats else "info"
-                note(replicate_note(declared.measured), kind)
             return declared
 
         self.declared = self.run(work)
@@ -454,20 +459,15 @@ class ComparePanel(ResultPanel):
         )
 
     def present(self, results: Results) -> None:
-        tests = results.tables["tests"]
-        heading("Each condition against the control")
-        for row in tests.itertuples():
-            tested = pd.notna(row.p)
-            kind = "ok" if tested and row.q <= 0.05 else "info" if tested else "warning"
-            note(in_words(row, self.source.declared.measured.units), kind)
         for figure in results.figures.values():
             display(Image(figure_png(figure), width=760))
-        heading("Tests: the result to report")
-        show_table(tests)
-        if "row_tests" in results.tables:
-            heading("Tests on the rows: exploratory")
-            note("Every row counts as a replicate here, which it is not: use it to find leads.")
-            show_table(results.tables["row_tests"])
+        heading("Each condition against the control")
+        if results.text:
+            show_text(results.text)
+        show_table(results.tables["tests"])
+        if self.source.declared.measured.design == PAIRED:
+            heading("The exploratory and the reproducibility test of each measurement")
+            show_table(results.tables["feature_discovery"][EVIDENCE])
         heading("Summary of each group")
         show_table(results.tables["summary"], rows=30)
 
@@ -486,13 +486,7 @@ class ExplorePanel(ResultPanel):
         if "groups" in results.tables:
             heading("The groups")
             show_table(results.tables["groups"])
-            heading("Share of each group, per condition and repeat")
-            show_table(results.tables["groups_in_conditions"], rows=40)
-            note("These shares are described, not tested.")
-            note(
-                "To test one, compare a measurement that defines the group, or the shares per "
-                "repeat, in the Compare conditions notebook."
-            )
+            note("The groups are described, not tested.")
 
 
 class SavePanel(Panel):

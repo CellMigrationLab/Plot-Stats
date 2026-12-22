@@ -9,6 +9,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
+from morphocoverage.sampling_unit.discovery import feature_discovery
+from morphocoverage.statistics import describe as descriptors
 from morphocoverage.workflows.measurements import (
     Measurements,
     compare_measurements,
@@ -17,12 +19,14 @@ from morphocoverage.workflows.measurements import (
     normalize_measurements,
 )
 
-PAIRED, UNPAIRED, REPLICATES = "paired", "unpaired", "replicates"
+PAIRED, UNPAIRED, INDEPENDENT = "paired", "unpaired", "independent"
+NONE = "none"  # no biological repeat declared: MorphoCoverage is given no design
 # The designs as the notebooks offer them, in words.
 DESIGNS = {
     "Each repeat contains several conditions (paired)": PAIRED,
     "Each repeat contains one condition (unpaired)": UNPAIRED,
-    "No repeats: each row is an independent replicate": REPLICATES,
+    "No repeats, such as the cells of one day": NONE,
+    "Each row is an independent sample, such as one mouse": INDEPENDENT,
 }
 CONDITION, REPEAT = "condition", "biological_repeat"
 
@@ -57,11 +61,7 @@ def declare(
 ) -> Declaration:
     """The ``table`` with what the user says about it. Rows without a condition or a repeat
     are left out, and counted in the notes."""
-    repeat = None if design == REPLICATES else repeat
-    if design == REPLICATES and unit == "row":
-        raise ValueError(
-            "Say what one row is (mouse, well, cell…): it decides whether rows can be replicates"
-        )
+    repeat = repeat if design in (PAIRED, UNPAIRED) else None
     if repeat == condition:
         raise ValueError("The condition and the repeat are two different columns")
     named = [c for c in (condition, repeat) if c is not None]
@@ -91,7 +91,12 @@ def declare(
     if empty := [f for f in features if kept[f].isna().all()]:
         raise ValueError(f"These measurements hold no value: {', '.join(empty)}")
     measured = measurement_tables(
-        kept, features=features, condition=condition, design=design, repeat=repeat, unit=unit
+        kept,
+        features=features,
+        condition=condition,
+        design=None if design == NONE else design,
+        repeat=repeat,
+        unit=unit,
     )
     if len(measured.conditions) < 2:
         raise ValueError(f"The column {condition!r} holds one condition; two or more are needed")
@@ -102,25 +107,11 @@ def declare(
     return Declaration(measured, control, condition, repeat, notes)
 
 
-def replicate_note(measured: Measurements) -> str:
-    """What counting each row as a replicate means for these rows, in words."""
-    if measured.objects_without_repeats:
-        return (
-            f"The {measured.units} are not replicates of the experiment. Without a repeat column "
-            "they are plotted and described, and no p-value is reported: only biological repeats "
-            "can show that a difference is reproducible."
-        )
-    return (
-        f"Each of the {measured.units} counts as an independent replicate. Rows sharing an "
-        "animal, a dish or a day are not independent: choose a repeat column instead."
-    )
-
-
 def counts(declared: Declaration) -> pd.DataFrame:
     """The number of rows per condition (rows) and repeat (columns)."""
     fovs = declared.measured.fovs
     order = [declared.control, *(c for c in declared.measured.conditions if c != declared.control)]
-    if REPEAT not in fovs:
+    if declared.repeat is None:
         table = fovs[CONDITION].value_counts().reindex(order).rename("rows").to_frame()
     else:
         table = pd.crosstab(fovs[CONDITION], fovs[REPEAT]).reindex(order)
@@ -128,65 +119,31 @@ def counts(declared: Declaration) -> pd.DataFrame:
     return table.rename_axis(index=declared.condition, columns=declared.repeat).astype(int)
 
 
-def balance(declared: Declaration) -> list[str]:
-    """What the counts say about the design, in sentences; empty when nothing is uneven."""
-    measured = declared.measured
-    if measured.design == REPLICATES:
-        few = [c for c, n in measured.fovs[CONDITION].value_counts().items() if n < 3]
-        return [f"Fewer than 3 rows, so no test: {', '.join(map(str, few))}."] if few else []
-    table = counts(declared).drop(columns="total")
-    said = []
-    if few := [str(c) for c, row in table.iterrows() if (row > 0).sum() < 3]:
-        said.append(f"Fewer than 3 repeats, so no test across repeats: {', '.join(few)}.")
-    if measured.design == PAIRED:
-        lacking = [str(c) for c, row in table.iterrows() if (row == 0).any()]
-        if lacking:
-            said.append(f"Some repeats are missing for: {', '.join(lacking)}.")
-    held = table.where(table > 0)
-    uneven = [str(c) for c, row in held.iterrows() if row.max() > 1.25 * row.min()]
-    if uneven:
-        note = "Repeats hold different numbers of rows (more than 25% apart) for"
-        said.append(f"{note}: {', '.join(uneven)}.")
-    return said
-
-
 def describe(declared: Declaration) -> pd.DataFrame:
-    """Each measurement summarised per condition and repeat: n, mean, SD, quartiles and the
-    shape of its distribution."""
+    """Each measurement per condition and repeat: the rows, and MorphoCoverage's descriptors
+    (mean, SD, median, interquartile range)."""
     measured = declared.measured
-    groups = [c for c in (CONDITION, REPEAT) if c in measured.fovs]
+    groups = {CONDITION: declared.condition}
+    if declared.repeat is not None:
+        groups[REPEAT] = declared.repeat
     rows = []
     for feature in measured.features:
-        for key, values in measured.objects.groupby(groups, sort=True)[feature]:
-            values = values.dropna()
-            rows.append(
-                {
-                    "measurement": feature,
-                    **dict(zip([declared.condition, declared.repeat], key, strict=False)),
-                    "n": len(values),
-                    "mean": values.mean(),
-                    "sd": values.std(),
-                    "sem": values.sem(),
-                    "min": values.min(),
-                    "q1": values.quantile(0.25),
-                    "median": values.median(),
-                    "q3": values.quantile(0.75),
-                    "max": values.max(),
-                    "variance": values.var(),
-                    "skewness": values.skew(),
-                    "kurtosis": values.kurt(),
-                }
-            )
+        for key, values in measured.objects.groupby(list(groups), sort=True)[feature]:
+            known = values.dropna().to_numpy(dtype=float)
+            named = dict(zip(groups.values(), key, strict=True))
+            rows.append({"measurement": feature, **named, "n": len(known), **descriptors(known)})
     return pd.DataFrame(rows)
 
 
 @dataclass(frozen=True)
 class Results:
-    """What one run gives: ``figures`` and ``tables`` by the name they are saved under."""
+    """What one run gives: ``figures`` and ``tables`` by the name they are saved under, and
+    ``text``, MorphoCoverage's own reading of them."""
 
     figures: dict[str, Figure]
     tables: dict[str, pd.DataFrame]
     notes: list[str] = field(default_factory=list)
+    text: str = ""
 
 
 def compare(
@@ -199,9 +156,10 @@ def compare(
     """The figures of every measurement and each condition tested against the control.
 
     ``normalise`` draws and tests the values divided by the control mean, per repeat when
-    the repeats are paired. The tables: ``tests`` (the result to report), ``row_tests``
-    (exploratory: paired designs, and cells without repeats), ``summary`` and ``pairs`` (every
-    pair of conditions, as in the matrices under the figures)."""
+    the repeats are paired. The tables: ``tests`` (``compare_measurements``),
+    ``feature_discovery`` (the exploratory and the reproducibility test of each measurement
+    with their evidence level, for paired repeats and for no repeat), ``summary`` and
+    ``pairs`` (every pair of conditions, as in the matrices under the figures)."""
     measured = declared.measured
     if normalise:
         measured = normalize_measurements(measured, declared.control)
@@ -216,8 +174,18 @@ def compare(
     found = compare_measurements(measured, declared.control, random_state=random_state)
     shown = Declaration(measured, declared.control, declared.condition, declared.repeat)
     tables = {"tests": found.tests, "summary": describe(shown)}
-    if len(found.row_tests):
-        tables["row_tests"] = found.row_tests
+    screen = found.discovery
+    if measured.design == PAIRED:
+        screen = feature_discovery(
+            measured.objects,
+            measured.fovs,
+            features=measured.features,
+            control={CONDITION: declared.control},
+            random_state=random_state,
+            **measured.common,
+        )
+    if screen is not None:
+        tables["feature_discovery"] = screen.tests
     pairs = [f.pairwise for f in figures.values() if hasattr(f, "pairwise")]
     if pairs:
         tables["pairs"] = pd.concat(pairs, ignore_index=True)
@@ -225,33 +193,4 @@ def compare(
     if normalise:
         whose = "of its repeat" if measured.design == PAIRED else "of all its rows"
         notes.append(f"Each value is divided by the mean of {declared.control} {whose}.")
-    return Results(figures, tables, notes)
-
-
-def in_words(row: Any, units: str = "rows") -> str:
-    """One comparison of the ``tests`` table as a sentence; ``units``: the rows in words."""
-    pair = f"{row.feature}: {row.condition} vs {row.control}"
-    if not np.isfinite(row.effect):
-        return f"{pair}: {row.status}."
-    if row.values == "fold change":
-        change = f"× {row.effect:.3g}"
-    else:
-        change = f"{row.effect:+.3g}"
-    if not np.isfinite(row.p):
-        return f"{pair}: {change}; {row.status}."
-    if row.q <= 0.05:
-        says = "different"
-    elif row.p <= 0.05:
-        says = "not significant once adjusted for the number of tests"
-    else:
-        says = "no difference shown (which does not prove there is none)"
-    many = "repeats" if row.replicate == "repeat" else units
-    n = f"{row.n}" if row.test.startswith("paired") else f"{row.n} and {row.control_n}"
-    return (
-        f"{pair}: {change} (95% interval {row.ci_low:.3g} to {row.ci_high:.3g}), "
-        f"{row.test} on {n} {many}, p {_p(row.p)}, adjusted p {_p(row.q)}: {says}."
-    )
-
-
-def _p(p: float) -> str:
-    return "< 0.001" if p < 0.001 else f"{p:.2g}"
+    return Results(figures, tables, notes, "" if screen is None else screen.summary())
