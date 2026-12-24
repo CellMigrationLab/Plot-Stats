@@ -42,11 +42,11 @@ This choice decides the test, so the notebook asks for it.
 | Your experiment | Choose | Tests |
 |---|---|---|
 | Every repeat holds several conditions, such as control and drug on each day | Paired | Exploratory test, and a paired t-test on the repeat means |
-| Every repeat holds one condition, such as patients who are healthy or ill | Unpaired | Welch's t-test on the repeat means |
+| Every repeat holds one condition, such as patients who are healthy or ill | Unpaired | Exploratory test, and Welch's t-test on the repeat means |
 | One day of cells, or repeats you did not record | No repeats | Exploratory test |
 | Each row is an independent sample, such as one row per mouse | Independent sample | Welch's t-test on the rows |
 
-- **The exploratory test** (Cohen's d and a randomization test) compares the rows. It describes the cells or samples you measured, even with one repeat.
+- **The exploratory test** (Cohen's d and a randomization test) compares the rows. It describes the cells or samples you measured, even with one repeat. It is skipped when there are too few values, as in a western blot with one band per repeat; the repeats then decide alone.
 - **The t-tests** say whether a difference is reproducible. They need at least 3 repeats, or independent samples, per condition.
 - The p-values are adjusted for the number of tests in the table (Benjamini-Hochberg).
 

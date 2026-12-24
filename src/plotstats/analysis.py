@@ -9,7 +9,6 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
-from morphocoverage.sampling_unit.discovery import feature_discovery
 from morphocoverage.statistics import describe as descriptors
 from morphocoverage.workflows.measurements import (
     Measurements,
@@ -156,10 +155,10 @@ def compare(
     """The figures of every measurement and each condition tested against the control.
 
     ``normalise`` draws and tests the values divided by the control mean, per repeat when
-    the repeats are paired. The tables: ``tests`` (``compare_measurements``),
-    ``feature_discovery`` (the exploratory and the reproducibility test of each measurement
-    with their evidence level, for paired repeats and for no repeat), ``summary`` and
-    ``pairs`` (every pair of conditions, as in the matrices under the figures)."""
+    the repeats are paired. The tables: ``tests`` and, unless each row is an
+    independent sample, ``feature_discovery`` with the exploratory test on the rows (both from
+    ``compare_measurements``), ``summary`` and ``pairs`` (every pair of conditions, as in the
+    matrices under the figures)."""
     measured = declared.measured
     if normalise:
         measured = normalize_measurements(measured, declared.control)
@@ -175,15 +174,6 @@ def compare(
     shown = Declaration(measured, declared.control, declared.condition, declared.repeat)
     tables = {"tests": found.tests, "summary": describe(shown)}
     screen = found.discovery
-    if measured.design == PAIRED:
-        screen = feature_discovery(
-            measured.objects,
-            measured.fovs,
-            features=measured.features,
-            control={CONDITION: declared.control},
-            random_state=random_state,
-            **measured.common,
-        )
     if screen is not None:
         tables["feature_discovery"] = screen.tests
     pairs = [f.pairwise for f in figures.values() if hasattr(f, "pairwise")]

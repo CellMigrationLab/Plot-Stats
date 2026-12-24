@@ -225,19 +225,8 @@ def numeric_columns(table: pd.DataFrame) -> list[str]:
     ]
 
 
-# What is shown of MorphoCoverage's ``feature_discovery``; the saved table holds every column.
-EVIDENCE = [
-    "feature",
-    "condition",
-    "change",
-    "d",
-    "p_cells",
-    "q_cells",
-    "p_paired",
-    "q_paired",
-    "evidence_level",
-    "evidence_note",
-]
+# MorphoCoverage's exploratory test, as shown; the saved table holds every column.
+EXPLORATORY = ["feature", "condition", "d", "p_cells", "q_cells"]
 
 
 class DeclarePanel(Panel):
@@ -465,9 +454,9 @@ class ComparePanel(ResultPanel):
         if results.text:
             show_text(results.text)
         show_table(results.tables["tests"])
-        if self.source.declared.measured.design == PAIRED:
-            heading("The exploratory and the reproducibility test of each measurement")
-            show_table(results.tables["feature_discovery"][EVIDENCE])
+        if self.source.declared.repeat is not None:
+            heading("The exploratory test on the rows")
+            show_table(results.tables["feature_discovery"][EXPLORATORY])
         heading("Summary of each group")
         show_table(results.tables["summary"], rows=30)
 

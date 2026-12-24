@@ -112,7 +112,7 @@ def test_the_cells_of_one_day_get_morphocoverage_s_comparison():
     found = compare(declare(one, **{**named, "design": NONE, "repeat": None}))
     row = found.tables["tests"].iloc[0]
     assert (row["evidence_level"], row["status"]) == ("exploratory", "ok") and row["q"] <= 0.05
-    assert "whether it is reproducible needs biological repeats" in " ".join(found.text.split())
+    assert "it does not show that the difference is reproducible" in " ".join(found.text.split())
     # Declared as one paired repeat, the same comparison with the same shuffles.
     paired = compare(declare(one, **named)).tables["feature_discovery"]
     assert paired["p_cells"].tolist() == found.tables["tests"]["p"].tolist()
@@ -124,3 +124,20 @@ def test_paired_repeats_get_both_tests_and_the_evidence_level():
     np.testing.assert_allclose(screen["p_paired"], found.tables["tests"]["p"])
     assert screen["evidence_level"].tolist() == ["reproducible", "not a candidate"]
     assert "Reproducible across repeats" in found.text
+
+
+def test_unpaired_repeats_get_the_exploratory_test_too():
+    table = cell_migration()
+    table["Repeat"] = table["Condition"] + table["Repeat"].astype(str)
+    named = {**DECLARED[MIGRATION], "features": ["speed"], "design": "unpaired"}
+    found = compare(declare(table, **named))
+    assert found.tables["tests"]["evidence_level"].tolist() == ["reproducible", "not a candidate"]
+    assert found.tables["feature_discovery"]["p_cells"].notna().all() and found.text
+
+
+def test_a_blot_is_judged_on_its_repeats_alone():
+    lanes = cell_migration().groupby(["Condition", "Repeat"], as_index=False)["speed"].mean()
+    named = {**DECLARED[MIGRATION], "features": ["speed"], "unit": "lane"}
+    row = compare(declare(lanes, **named)).tables["tests"].iloc[0]
+    assert (row["test"], row["evidence_level"]) == ("paired t-test", "reproducible")
+    assert "exploratory test not run" in row["evidence_note"]

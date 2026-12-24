@@ -43,4 +43,4 @@ screenshots:
   - path: docs/compare_conditions.png
     caption: "Compare conditions: every value of one measurement by condition and repeat, with the tests between conditions (simulated data)"
   - path: docs/explore_features.png
-    caption: "Explore features: a UMAP with the group found in it, and the share of that group in each condition (simulated data)"
+    caption: "Explore features: a UMAP with the group found in it, and what sets that group apart (simulated data)"
