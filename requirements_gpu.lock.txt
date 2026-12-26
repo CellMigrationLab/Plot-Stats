@@ -1,0 +1,58 @@
+# Lock file of requirements_gpu.txt: every package the installer installs with pip, with its exact version.
+# Written by .tools/python/lock_requirements.py (uv 0.13.3, universal resolution for Python 3.12.7); do not edit it by hand.
+# It is written again only when requirements_gpu.txt, the Python or JupyterLab version changes (see the fingerprint below).
+# lock-input: sha256:1fcbfef3b73b031a924ee2bd227c5f8494ee836c1b384bb4f203860bed03082d
+
+asttokens==3.0.2
+cloudpickle==3.1.3
+colorama==0.4.6 ; sys_platform == 'win32'
+comm==0.2.3
+contourpy==1.4.0
+cycler==0.12.1
+et-xmlfile==2.0.0
+executing==2.3.0
+fonttools==4.69.1
+imagecodecs==2026.11.11
+ipython==9.19.1
+ipython-pygments-lexers==1.2.0
+ipywidgets==8.1.7
+jedi==0.20.2
+jl-hidecode==0.0.1
+joblib==1.6.0
+jupyterlab-widgets==3.0.17
+kiwisolver==1.5.1
+llvmlite==0.50.0
+matplotlib==3.11.2
+matplotlib-inline==0.2.2
+morphobricks-normalization @ git+https://github.com/CellMigrationLab/morphobricks-normalization.git@de3e2a9dca42a7fd12e7f2dbd9742230a388bca2
+morphobricks-preprocessing @ git+https://github.com/CellMigrationLab/morphobricks-preprocessing@4f77b363494c26add644d3535b9dac0345eb7a49
+morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@52f05b9bb67657582fbc7c50e54c0c66ae2a994c
+narwhals==2.31.0
+numba==0.68.1
+numpy==2.5.5
+openpyxl==3.1.5
+packaging==26.4
+pandas==3.1.2
+parso==0.8.8
+pexpect==4.9.0 ; sys_platform != 'emscripten' and sys_platform != 'win32'
+pillow==13.0.0
+prompt-toolkit==3.0.53
+psutil==7.2.2 ; sys_platform != 'android' and sys_platform != 'cygwin' and sys_platform != 'emscripten'
+ptyprocess==0.7.0 ; sys_platform != 'emscripten' and sys_platform != 'win32'
+pure-eval==0.2.4
+pyarrow==27.0.0
+pygments==2.21.1
+pynndescent==0.8.2
+pyparsing==3.3.4
+python-dateutil==4.0.0
+scikit-learn==1.10.0
+scipy==1.18.1
+stack-data==0.6.3
+threadpoolctl==3.8.0
+tifffile==2026.12.12
+tqdm==4.70.2
+traitlets==5.16.1
+tzdata==2026.6
+umap-learn==0.6.1
+wcwidth==0.9.6
+widgetsnbextension==4.0.16

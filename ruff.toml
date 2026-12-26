@@ -1,0 +1,7 @@
+# The app's own code; the template's scripts keep the template's style.
+line-length = 100
+target-version = "py312"
+extend-exclude = [".tools", ".template_sync", "app", "setup.py", "notebooks"]
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "W"]
