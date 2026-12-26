@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from morphocoverage.embedding import MIN_FEATURES, embed
 from morphocoverage.plots_embedding import embedding_figures
 from morphocoverage.sampling_unit.populations import find_populations
@@ -36,10 +34,6 @@ def explore(declared: Declaration, *, random_state: int = 0) -> Results:
     loadings = embedding.loadings.drop(columns="top")
     tables = {"pca_loadings": loadings}
     if len(found.table):
-        # The same maps, each row coloured by its group in place of its condition.
-        named = embedding.points.assign(**{CONDITION: groups[complete].to_numpy()})
-        coloured = embedding_figures(replace(embedding, points=named), control={CONDITION: "P1"})
-        figures |= {f"{name}_groups": figure for name, figure in coloured.items()}
         words = {"population": "group", "observations": "rows", "defined_by": "set apart by"}
         shown = ["population", "observations", "share", "repeats", "defined_by", "rule"]
         tables["groups"] = found.table[shown].rename(columns=words)

@@ -81,7 +81,7 @@ def test_normalised_values_give_the_same_fold_change():
 def test_the_example_s_fast_group_is_found_and_shared_out():
     declared = declare(cell_migration(), **DECLARED[MIGRATION])
     found = explore(declared)
-    assert {"pca", "umap", "pca_groups", "umap_groups"} <= set(found.figures)
+    assert set(found.figures) == {"pca", "umap", "group_shares"}
     rows = found.tables["rows_with_groups"]
     by = rows["group"].eq("G1").groupby(rows["Condition"]).mean()
     assert by["Drug A"] > 3 * by["Control"]
@@ -105,7 +105,7 @@ def test_without_paired_repeats_the_shares_are_shown_and_not_tested(design):
 
 def test_a_table_without_groups_says_so():
     found = explore(declare(mouse_weights(), **DECLARED[MICE]))
-    assert "umap_groups" not in found.figures
+    assert "group_shares" not in found.figures
     assert any("group" in line for line in found.notes)
 
 
