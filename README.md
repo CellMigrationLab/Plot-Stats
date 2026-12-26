@@ -8,7 +8,7 @@ Notebooks to plot a table of measurements, compare conditions and find groups. T
 |---|---|---|
 | **Prepare data** | Turns a wide spreadsheet or a GraphPad Prism `.pzfx` file into a tidy table, to save or copy back into Excel | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Prepare_data/Prepare_data.ipynb) |
 | **Compare conditions** | Plots each measurement and tests every condition against the control | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Compare_conditions/Compare_conditions.ipynb) |
-| **Explore features** | Maps rows on many measurements (PCA, UMAP), and finds groups | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Explore_features/Explore_features.ipynb) |
+| **Explore features** | Maps rows on many measurements (PCA, UMAP), finds groups, and compares their share between conditions | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Explore_features/Explore_features.ipynb) |
 
 1. Open a notebook and run every cell (**Runtime > Run all** in Colab, **Run > Run All Cells** in JupyterLab).
 2. Load the example data and work down the panels.
@@ -59,7 +59,8 @@ The figures and statistics now come from [MorphoCoverage](https://github.com/Cel
 - Cohen's d has a sign: positive when the condition is higher.
 - When repeats hold different numbers of rows, the randomization test is balanced over many draws instead of one random downsampling.
 - Groups are found automatically, and there may be none. HDBSCAN has no settings to tune.
-- t-SNE, pMoSS, the Kolmogorov-Smirnov heatmap and the plot of each group's share per condition are gone. Your rows are saved with their group.
+- The share of each group per condition is compared with the control across paired repeats (exploratory).
+- t-SNE, pMoSS and the Kolmogorov-Smirnov heatmap are gone.
 
 The original notebooks are kept under the [`v0-legacy`](https://github.com/CellMigrationLab/Plot-Stats/tree/v0-legacy/Notebooks) tag.
 

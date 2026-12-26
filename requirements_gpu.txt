@@ -2,7 +2,7 @@
 # Source files: notebooks/Compare_conditions/requirements.yaml, notebooks/Explore_features/requirements.yaml, notebooks/Prepare_data/requirements.yaml
 # Target accelerator: NVIDIA GPU
 # ---
-morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@6e1d0e627c86baa1e193684285dd766fe17756f4
+morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@52f05b9bb67657582fbc7c50e54c0c66ae2a994c
 matplotlib==3.11.2
 numpy==2.5.5
 openpyxl==3.1.5

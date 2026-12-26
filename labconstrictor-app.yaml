@@ -29,7 +29,7 @@ outputs:
   - Tests, summaries and groups as CSV tables
 limitations:
   - Testing whether a difference is reproducible needs at least three repeats per condition
-  - Groups found in the maps are described, not tested
+  - Groups found in the maps are exploratory, and their share is tested only with at least three paired repeats
   - Prism .prism and .pzf files must be saved as .pzfx first
 quickstart:
   - Open a notebook and run every cell.
@@ -43,4 +43,4 @@ screenshots:
   - path: docs/compare_conditions.png
     caption: "Compare conditions: every value of one measurement by condition and repeat, with the tests between conditions (simulated data)"
   - path: docs/explore_features.png
-    caption: "Explore features: a UMAP with the group found in it, and what sets that group apart (simulated data)"
+    caption: "Explore features: the share of a group in every condition and repeat, and what sets that group apart (simulated data)"

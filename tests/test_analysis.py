@@ -8,7 +8,7 @@ import pytest
 from scipy import stats
 
 from plotstats import compare, counts, declare, describe, explore, save_results
-from plotstats.analysis import NONE
+from plotstats.analysis import INDEPENDENT, NONE, UNPAIRED
 from plotstats.examples import DECLARED, MICE, MIGRATION, cell_migration, mouse_weights
 
 
@@ -86,6 +86,21 @@ def test_the_example_s_fast_group_is_found_and_shared_out():
     by = rows["group"].eq("G1").groupby(rows["Condition"]).mean()
     assert by["Drug A"] > 3 * by["Control"]
     assert len(found.tables["rows_with_groups"]) == len(cell_migration())
+    # The shares MorphoCoverage counts are those of the rows saved.
+    shares = found.tables["group_shares"].groupby("condition")[["in_group", "observations"]].sum()
+    np.testing.assert_allclose((shares["in_group"] / shares["observations"])[by.index], by)
+    tests = found.tables["group_tests"].set_index("condition")
+    assert tests.loc["Drug A", "q_paired"] <= 0.05 < tests.loc["Drug B", "q_paired"]
+
+
+@pytest.mark.parametrize("design", [UNPAIRED, NONE, INDEPENDENT])
+def test_without_paired_repeats_the_shares_are_shown_and_not_tested(design):
+    table = cell_migration()
+    table["Repeat"] = table["Condition"] + table["Repeat"].astype(str)
+    found = explore(declare(table, **{**DECLARED[MIGRATION], "design": design}))
+    assert "Not tested" in found.figures["group_shares"].legend_artist.get_text()
+    tests = found.tables["group_tests"]
+    assert tests.empty or tests["p_paired"].isna().all()
 
 
 def test_a_table_without_groups_says_so():

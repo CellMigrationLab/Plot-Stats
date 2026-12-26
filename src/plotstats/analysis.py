@@ -149,7 +149,6 @@ def compare(
     declared: Declaration,
     *,
     normalise: bool = False,
-    summary: str = "median",
     random_state: int = 0,
 ) -> Results:
     """The figures of every measurement and each condition tested against the control.
@@ -162,9 +161,7 @@ def compare(
     measured = declared.measured
     if normalise:
         measured = normalize_measurements(measured, declared.control)
-    drawn = measurement_figures(
-        measured, control=declared.control, summary=summary, random_state=random_state
-    )
+    drawn = measurement_figures(measured, control=declared.control, random_state=random_state)
     figures = {
         feature if len(parts) == 1 else f"{feature} part {i}": figure
         for feature, parts in drawn.items()

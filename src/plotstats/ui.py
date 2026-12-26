@@ -226,6 +226,7 @@ def numeric_columns(table: pd.DataFrame) -> list[str]:
 
 
 # MorphoCoverage's exploratory test, as shown; the saved table holds every column.
+SHARES = ["feature", "condition", "repeats", "share", "control_share", "p_paired", "q_paired"]
 EXPLORATORY = ["feature", "condition", "d", "p_cells", "q_cells"]
 
 
@@ -434,18 +435,13 @@ class ComparePanel(ResultPanel):
         self.normalise = widgets.Checkbox(
             value=False, description="Divide by the control mean", indent=False
         )
-        self.summary = widgets.Dropdown(
-            options=["median", "mean"], description="Show the", style=STYLE, layout=WIDE
-        )
         super().__init__(declared)
 
     def options(self) -> list[widgets.Widget]:
-        return [self.summary, self.normalise]
+        return [self.normalise]
 
     def compute(self) -> Results:
-        return compare(
-            self.source.declared, normalise=self.normalise.value, summary=self.summary.value
-        )
+        return compare(self.source.declared, normalise=self.normalise.value)
 
     def present(self, results: Results) -> None:
         for figure in results.figures.values():
@@ -475,7 +471,9 @@ class ExplorePanel(ResultPanel):
         if "groups" in results.tables:
             heading("The groups")
             show_table(results.tables["groups"])
-            note("The groups are described, not tested.")
+        if len(results.tables.get("group_tests", ())):
+            heading("The share of each group, against the control")
+            show_table(results.tables["group_tests"][SHARES])
 
 
 class SavePanel(Panel):

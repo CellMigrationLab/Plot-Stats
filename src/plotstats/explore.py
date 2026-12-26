@@ -7,15 +7,17 @@ from dataclasses import replace
 from morphocoverage.embedding import MIN_FEATURES, embed
 from morphocoverage.plots_embedding import embedding_figures
 from morphocoverage.sampling_unit.populations import find_populations
+from morphocoverage.workflows import population_shares
+from morphocoverage.workflows.setup import Setup
 
-from .analysis import CONDITION, REPEAT, Declaration, Results
+from .analysis import CONDITION, PAIRED, REPEAT, UNPAIRED, Declaration, Results
 
 NO_GROUP = "no group"
 
 
 def explore(declared: Declaration, *, random_state: int = 0) -> Results:
-    """The PCA and UMAP of the measurements, and the groups found in them. The groups are
-    described, not tested."""
+    """The PCA and UMAP of the measurements, the groups found in them, and each group's share per
+    condition with MorphoCoverage's exploratory test (``population_shares``)."""
     measured = declared.measured
     varying = [f for f in measured.features if measured.objects[f].nunique() > 1]
     if len(varying) < MIN_FEATURES:
@@ -47,6 +49,22 @@ def explore(declared: Declaration, *, random_state: int = 0) -> Results:
         names = {CONDITION: declared.condition, REPEAT: declared.repeat or REPEAT}
         tables["rows_with_groups"] = labelled.rename(columns=names).assign(group=groups)
         notes.append("P1 is the main group; the others are G1, G2, … from the largest.")
+        shares = population_shares(
+            measured.objects,
+            measured.fovs,
+            Setup(
+                readout=measured.features[0],
+                features=measured.features,
+                control={CONDITION: declared.control},
+                design=UNPAIRED if measured.design == UNPAIRED else PAIRED,
+                fov_col=measured.common["fov_col"],
+                observation_unit=measured.unit,
+                random_state=random_state,
+            ),
+        )
+        if shares.groups:
+            figures["group_shares"] = shares.figure()
+            tables |= {"group_shares": shares.table, "group_tests": shares.tests}
     elif found.settings["clustered"]:
         notes.append("No separate group found: the rows vary continuously on these measurements.")
     else:
