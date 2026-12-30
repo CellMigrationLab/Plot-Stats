@@ -78,10 +78,18 @@ def test_normalised_values_give_the_same_fold_change():
     np.testing.assert_allclose(raw["p"], relative["p"])
 
 
+def test_the_figure_shows_the_p_of_the_table():
+    found = compare(_migration(features=["speed", "area"]))
+    pairs = found.tables["pairs"]
+    pairs = pairs[pairs["first"] == "Control"].set_index("feature")["p_paired"]
+    for feature, rows in found.tables["tests"].groupby("feature"):
+        np.testing.assert_allclose(sorted(pairs[feature]), sorted(rows["p"]))
+
+
 def test_the_example_s_fast_group_is_found_and_shared_out():
     declared = declare(cell_migration(), **DECLARED[MIGRATION])
     found = explore(declared)
-    assert set(found.figures) == {"pca", "umap", "group_shares"}
+    assert set(found.figures) == {"pca", "umap", "pca_groups", "umap_groups", "group_shares"}
     rows = found.tables["rows_with_groups"]
     by = rows["group"].eq("G1").groupby(rows["Condition"]).mean()
     assert by["Drug A"] > 3 * by["Control"]
@@ -90,7 +98,7 @@ def test_the_example_s_fast_group_is_found_and_shared_out():
     shares = found.tables["group_shares"].groupby("condition")[["in_group", "observations"]].sum()
     np.testing.assert_allclose((shares["in_group"] / shares["observations"])[by.index], by)
     tests = found.tables["group_tests"].set_index("condition")
-    assert tests.loc["Drug A", "q_paired"] <= 0.05 < tests.loc["Drug B", "q_paired"]
+    assert tests.loc["Drug A", "p_paired"] <= 0.05 < tests.loc["Drug B", "p_paired"]
 
 
 @pytest.mark.parametrize("design", [UNPAIRED, NONE, INDEPENDENT])
@@ -126,7 +134,7 @@ def test_the_cells_of_one_day_get_morphocoverage_s_comparison():
     named = {**DECLARED[MIGRATION], "features": ["speed"]}
     found = compare(declare(one, **{**named, "design": NONE, "repeat": None}))
     row = found.tables["tests"].iloc[0]
-    assert (row["evidence_level"], row["status"]) == ("exploratory", "ok") and row["q"] <= 0.05
+    assert (row["evidence_level"], row["status"]) == ("exploratory", "ok") and row["p"] <= 0.05
     assert "it does not show that the difference is reproducible" in " ".join(found.text.split())
     # Declared as one paired repeat, the same comparison with the same shuffles.
     paired = compare(declare(one, **named)).tables["feature_discovery"]

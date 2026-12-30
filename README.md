@@ -48,14 +48,14 @@ This choice decides the test, so the notebook asks for it.
 
 - **The exploratory test** (Cohen's d and a randomization test) compares the rows. It describes the cells or samples you measured, even with one repeat. It is skipped when there are too few values, as in a western blot with one band per repeat; the repeats then decide alone.
 - **The t-tests** say whether a difference is reproducible. They need at least 3 repeats, or independent samples, per condition.
-- The p-values are adjusted for the number of tests in the table (Benjamini-Hochberg).
+- The p-values are not corrected for the number of tests. Among many measurements, the exploratory test finds some differences by chance, more when the averages change between repeats. Reproducible is stricter: the difference must also hold across the repeats.
 
 ## What changed from the first version
 
 The figures and statistics now come from [MorphoCoverage](https://github.com/CellMigrationLab/MorphoCoverage), so **results can differ from the old notebooks**:
 
 - Paired repeats get a paired test. The old notebooks always used Welch's t-test.
-- Benjamini-Hochberg replaces the Bonferroni correction.
+- There is one p-value per test. The Bonferroni correction is gone.
 - Cohen's d has a sign: positive when the condition is higher.
 - When repeats hold different numbers of rows, the randomization test is balanced over many draws instead of one random downsampling.
 - Groups are found automatically, and there may be none. HDBSCAN has no settings to tune.

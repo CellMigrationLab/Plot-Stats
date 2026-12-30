@@ -161,13 +161,18 @@ def compare(
     measured = declared.measured
     if normalise:
         measured = normalize_measurements(measured, declared.control)
-    drawn = measurement_figures(measured, control=declared.control, random_state=random_state)
+    found = compare_measurements(measured, declared.control, random_state=random_state)
+    drawn = measurement_figures(
+        measured,
+        control=declared.control,
+        discovery=found.discovery,
+        random_state=random_state,
+    )
     figures = {
         feature if len(parts) == 1 else f"{feature} part {i}": figure
         for feature, parts in drawn.items()
         for i, figure in enumerate(parts, start=1)
     }
-    found = compare_measurements(measured, declared.control, random_state=random_state)
     shown = Declaration(measured, declared.control, declared.condition, declared.repeat)
     tables = {"tests": found.tests, "summary": describe(shown)}
     screen = found.discovery

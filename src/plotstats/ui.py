@@ -226,8 +226,9 @@ def numeric_columns(table: pd.DataFrame) -> list[str]:
 
 
 # MorphoCoverage's exploratory test, as shown; the saved table holds every column.
-SHARES = ["feature", "condition", "repeats", "share", "control_share", "p_paired", "q_paired"]
-EXPLORATORY = ["feature", "condition", "d", "p_cells", "q_cells"]
+# The figure shows the shares: ``share`` in the table is that of one repeat, the middle one.
+SHARES = ["feature", "condition", "repeats", "higher", "lower", "p_paired"]
+EXPLORATORY = ["feature", "condition", "d", "p_cells"]
 
 
 class DeclarePanel(Panel):

@@ -34,6 +34,8 @@ def explore(declared: Declaration, *, random_state: int = 0) -> Results:
     loadings = embedding.loadings.drop(columns="top")
     tables = {"pca_loadings": loadings}
     if len(found.table):
+        coloured = embedding_figures(embedding, groups=found.labels)
+        figures |= {f"{name}_groups": figure for name, figure in coloured.items()}
         words = {"population": "group", "observations": "rows", "defined_by": "set apart by"}
         shown = ["population", "observations", "share", "repeats", "defined_by", "rule"]
         tables["groups"] = found.table[shown].rename(columns=words)
