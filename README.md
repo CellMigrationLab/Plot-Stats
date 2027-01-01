@@ -11,8 +11,10 @@ Notebooks to plot a table of measurements, compare conditions and find groups. T
 | **Explore features** | Maps rows on many measurements (PCA, UMAP), finds groups, and compares their share between conditions | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CellMigrationLab/Plot-Stats/blob/main/notebooks/Explore_features/Explore_features.ipynb) |
 
 1. Open a notebook and run every cell (**Runtime > Run all** in Colab, **Run > Run All Cells** in JupyterLab).
-2. Load the example data and work down the panels.
-3. Load your own table and choose its columns.
+2. Copy your table from Excel, header row included, paste it in the first panel and load it. A file works too, and there is example data to try.
+3. Choose its columns and work down the panels.
+
+The figures, tests and tables appear in the notebook, and you can save them. *Compare conditions* can also write an HTML report: one page to open in a browser or email.
 
 **On your computer:** once a version is released, download the installer for your system from the [releases page](https://github.com/CellMigrationLab/Plot-Stats/releases). To use your own Python 3.12 instead:
 

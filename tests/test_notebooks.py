@@ -15,19 +15,25 @@ NOTEBOOKS = sorted((ROOT / "notebooks").glob("*/*.ipynb"))
 # What a user clicks after running every cell with the example data, and what must follow.
 CLICKS = {
     "Prepare_data": """
+data.source.value = "Example data"
 data.button.click(); tidy.button.click(); tidy.folder.value = FOLDER; tidy.save_button.click()
 assert tidy.copy.value.startswith("Condition\\tRepeat\\tValue"), tidy.output.outputs
 assert (Path(FOLDER) / "tidy_dataset.csv").is_file()
 """,
     "Compare_conditions": """
-data.example.value = "Mouse weights"
+data.source.value = "Example data"; data.example.value = "Mouse weights"
 data.button.click(); table.button.click(); comparison.button.click()
 saving.folder.value = FOLDER; saving.button.click()
 assert comparison.results is not None and saving.saved.is_file()
+assert report.button.disabled  # one row per mouse
 data.example.value = "Cell migration"; data.button.click()
 assert table.declared is None and comparison.results is None  # nothing stale is left
+table.features.value = ("speed",); table.button.click()
+report.folder.value = FOLDER + "/report"; report.button.click()
+assert report.saved.is_file(), report.output.outputs
 """,
     "Explore_features": """
+data.source.value = "Example data"
 data.button.click(); table.button.click(); exploration.button.click()
 saving.folder.value = FOLDER; saving.button.click()
 assert "groups" in exploration.results.tables and saving.saved.is_file()

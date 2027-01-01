@@ -13,6 +13,20 @@ def _loaded(text: str) -> ui.DataPanel:
     return data
 
 
+def _example(name: str) -> ui.DataPanel:
+    data = ui.DataPanel([name])
+    data.source.value = "Example data"
+    return data
+
+
+def test_pasting_is_the_first_choice():
+    data = ui.DataPanel(["Cell migration"])
+    assert data.source.value == "Paste cells" and data.pasted in data.controls.children
+    data.pasted.value = "Condition\tspeed\na\t1,5\nb\t2,5"  # a decimal comma, as in Excel
+    data.load()
+    assert data.table["speed"].tolist() == [1.5, 2.5] and data.example_name is None
+
+
 @pytest.mark.parametrize(
     "value",
     [
@@ -36,7 +50,7 @@ def test_no_choice_is_made_for_the_user_s_own_table():
 
 
 def test_a_new_table_forgets_the_earlier_choices():
-    data = ui.DataPanel(["Cell migration"])
+    data = _example("Cell migration")
     table = ui.DeclarePanel(data)
     data.load()
     table.check()
@@ -48,7 +62,7 @@ def test_a_new_table_forgets_the_earlier_choices():
 
 
 def test_a_choice_changed_after_the_check_forgets_the_check():
-    data = ui.DataPanel(["Cell migration"])
+    data = _example("Cell migration")
     table = ui.DeclarePanel(data)
     data.load()
     table.check()
@@ -87,3 +101,15 @@ def test_a_panel_without_its_step_above_says_so(monkeypatch):
     ui.SavePanel(comparison, folder="x", archive="y").save()
     assert [kind for kind, _ in said if kind == "error"] == ["error"] * 2
     assert comparison.button.disabled is False
+
+
+def test_there_is_no_report_of_independent_samples():
+    data = _example("Mouse weights")
+    table = ui.DeclarePanel(data)
+    report = ui.ReportPanel(table, folder="unused")
+    data.load()
+    table.check()
+    assert report.button.disabled
+    table.design.value = "none"
+    table.check()
+    assert table.declared is not None and not report.button.disabled

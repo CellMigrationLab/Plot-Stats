@@ -17,10 +17,11 @@ import pandas as pd
 from IPython.display import HTML, Image, display
 from matplotlib.figure import Figure
 
-from .analysis import DESIGNS, PAIRED, UNPAIRED, Results, compare, counts, declare
+from .analysis import DESIGNS, INDEPENDENT, PAIRED, UNPAIRED, Results, compare, counts, declare
 from .examples import DECLARED, EXAMPLES
 from .explore import explore
 from .loading import SUFFIXES, cleaned, read_table, read_text, sheet_names
+from .report import NO_REPORT, make_report
 from .reshape import CONDITION, REPEAT, split_names, uneven_repeats, wide_to_tidy
 from .saving import save_results, to_clipboard_text
 
@@ -119,9 +120,11 @@ class Panel:
 
 
 class DataPanel(Panel):
-    """Choose a table: an example, a file by its path, an uploaded file or pasted cells."""
+    """Choose a table: pasted cells, an uploaded file, a file by its path or an example."""
 
-    SOURCES = ("Example data", "File on this computer (path)", "Upload a file", "Paste cells")
+    PASTE, UPLOAD, PATH = "Paste cells", "Upload a file", "File on this computer (path)"
+    EXAMPLE = "Example data"
+    SOURCES = (PASTE, UPLOAD, PATH, EXAMPLE)
 
     def __init__(self, examples: Sequence[str]) -> None:
         super().__init__()
@@ -147,9 +150,12 @@ class DataPanel(Panel):
             options=[], description="Sheet or Prism table", style=STYLE, layout=WIDE
         )
         self.button = widgets.Button(description="Load the table", button_style="primary")
-        self.inputs = dict(
-            zip(self.SOURCES, (self.example, self.path, self.upload, self.pasted), strict=True)
-        )
+        self.inputs = {
+            self.PASTE: self.pasted,
+            self.UPLOAD: self.upload,
+            self.PATH: self.path,
+            self.EXAMPLE: self.example,
+        }
         self.controls = widgets.VBox()
         self.source.observe(lambda _: self._arrange(), names="value")
         self.path.observe(lambda _: self._sheets(), names="value")
@@ -162,9 +168,9 @@ class DataPanel(Panel):
 
     def _file(self) -> tuple[str | bytes, str | None] | None:
         """The file chosen: a path, or an uploaded file's bytes and name."""
-        if self.source.value == self.SOURCES[1] and self.path.value.strip():
+        if self.source.value == self.PATH and self.path.value.strip():
             return self.path.value.strip().strip("\"'"), None
-        if self.source.value == self.SOURCES[2] and (file := uploaded(self.upload.value)):
+        if self.source.value == self.UPLOAD and (file := uploaded(self.upload.value)):
             return file[1], file[0]
         return None
 
@@ -186,9 +192,9 @@ class DataPanel(Panel):
         ]
 
     def _read(self) -> pd.DataFrame:
-        if self.source.value == self.SOURCES[0]:
+        if self.source.value == self.EXAMPLE:
             return EXAMPLES[self.example.value]()
-        if self.source.value == self.SOURCES[3]:
+        if self.source.value == self.PASTE:
             return cleaned(read_text(self.pasted.value))
         if (file := self._file()) is None:
             raise ValueError("Choose a file first")
@@ -201,14 +207,14 @@ class DataPanel(Panel):
             table = self._read()
             if table.empty:
                 raise ValueError("The table has no rows")
-            if self.source.value == self.SOURCES[0]:
+            if self.source.value == self.EXAMPLE:
                 note("Simulated example data: choose another source above for your own.")
             note(f"{len(table)} rows and {table.shape[1]} columns", "ok")
             show_table(table, rows=PREVIEW_ROWS)
             return table
 
         self.table = self.run(work)
-        example = self.source.value == self.SOURCES[0]
+        example = self.source.value == self.EXAMPLE
         self.example_name = self.example.value if example else None
         self.changed()
 
@@ -513,6 +519,64 @@ class SavePanel(Panel):
         return widgets.VBox([self.folder, self.button, self.output])
 
 
+class ReportPanel(Panel):
+    """Write MorphoCoverage's HTML report of the declared table."""
+
+    BUSY = "Writing the report: often a minute, longer for a large table…"
+
+    def __init__(self, declared: DeclarePanel, *, folder: str) -> None:
+        super().__init__()
+        self.source = declared
+        self.folder = widgets.Text(
+            value=folder, description="Report folder", style=STYLE, layout=WIDE
+        )
+        self.button = widgets.Button(
+            description="Make the HTML report",
+            button_style="primary",
+            layout=widgets.Layout(width="200px"),
+        )
+        self.button.on_click(lambda _: self.make())
+        self.saved: Path | None = None
+        declared.on_change(self.reset)
+
+    def _refused(self) -> bool:
+        """Whether the report does not know the design declared."""
+        declared = self.source.declared
+        return declared is not None and declared.measured.design == INDEPENDENT
+
+    def reset(self) -> None:
+        """Forget the report of an earlier table or choice, and say when there can be none."""
+        self.saved = None
+        self.output.clear_output()
+        self.button.disabled = self._refused()
+        if self._refused():
+            with self.output:
+                note(NO_REPORT)
+
+    def make(self) -> None:
+        """Write the report, and download the page in Colab; the button is off meanwhile."""
+
+        def work() -> Path:
+            if self.source.declared is None:
+                raise ValueError("Check the table first, in step 2")
+            if not self.folder.value.strip():
+                raise ValueError("Give a folder for the report")
+            path = make_report(self.source.declared, self.folder.value.strip())
+            self.output.clear_output(wait=True)
+            note(f"Saved: {path.resolve()}. Open it in your browser.", "ok")
+            _download(path)
+            return path
+
+        self.button.disabled = True
+        try:
+            self.saved = self.run(work, busy=self.BUSY)
+        finally:
+            self.button.disabled = self._refused()
+
+    def box(self) -> widgets.Widget:
+        return widgets.VBox([self.folder, self.button, self.output])
+
+
 def _download(path: Path) -> None:
     """In Colab, whose files are deleted with the session, download the file too."""
     if in_colab():
@@ -655,6 +719,7 @@ __all__ = [
     "DataPanel",
     "DeclarePanel",
     "ExplorePanel",
+    "ReportPanel",
     "SavePanel",
     "TidyPanel",
 ]
